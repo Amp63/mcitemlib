@@ -127,7 +127,7 @@ def _convert_enchantments(components_tag: CompoundTag, data_tag: CompoundTag):
         levels = CompoundTag()
         for old_enchant in old_enchants:
             old_enchant_id = str(old_enchant['id'])
-            levels[old_enchant_id] = IntTag(int(old_enchant_id['lvl']))
+            levels[old_enchant_id] = IntTag(int(old_enchant['lvl']))
         return levels
 
     old_enchants: ListTag = data_tag['Enchantments']
@@ -137,7 +137,7 @@ def _convert_enchantments(components_tag: CompoundTag, data_tag: CompoundTag):
     
     old_stored_enchants: ListTag = data_tag['StoredEnchantments']
     if not old_stored_enchants.is_null():
-        stored_enchant_levels = convert_levels(old_enchants)
+        stored_enchant_levels = convert_levels(old_stored_enchants)
         components_tag['minecraft:stored_enchantments'] = stored_enchant_levels
 
 
