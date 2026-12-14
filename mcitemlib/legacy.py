@@ -126,7 +126,7 @@ def _convert_enchantments(components_tag: CompoundTag, data_tag: CompoundTag):
     def convert_levels(old_enchants: ListTag):
         levels = CompoundTag()
         for old_enchant in old_enchants:
-            old_enchant_id = str(old_enchant['id'])
+            old_enchant_id = old_enchant['id'].get_string()
             levels[old_enchant_id] = IntTag(int(old_enchant['lvl']))
         return levels
 
@@ -145,7 +145,7 @@ def _convert_writable_book(components_tag: CompoundTag, data_tag: CompoundTag):
     if 'author' in data_tag:  # Is a written book, so skip
         return
     
-    old_pages = data_tag['Pages']
+    old_pages = data_tag['pages']
     if old_pages.is_null():
         return
     
@@ -160,16 +160,20 @@ def _convert_writable_book(components_tag: CompoundTag, data_tag: CompoundTag):
 
 
 def _convert_written_book(components_tag: CompoundTag, data_tag: CompoundTag):
-    old_pages = data_tag['Pages']
+    if 'author' not in data_tag:  # Is a writable book, so skip
+        return
+
+    old_pages = data_tag['pages']
     if old_pages.is_null():
         return
-    
+
     written_book_content = CompoundTag({
         'author': data_tag['author'],
-        'title': CompoundTag({'raw': data_tag['title']}),
-        'resolved': bool(int(data_tag['resolved'])),
-        'generation': data_tag['generation']
+        'title': CompoundTag({'raw': data_tag['title']})
     })
+    for key in ('resolved', 'generation'):  # Optional, and often missing
+        if key in data_tag:
+            written_book_content[key] = data_tag[key]
 
     new_pages = ListTag()
     for old_page in old_pages:
@@ -177,7 +181,7 @@ def _convert_written_book(components_tag: CompoundTag, data_tag: CompoundTag):
             'raw': old_page
         })
         new_pages.append(new_page)
-    
+
     written_book_content['pages'] = new_pages
     components_tag['minecraft:written_book_content'] = written_book_content
 

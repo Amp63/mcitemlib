@@ -1,6 +1,6 @@
 [project]
 name = "mcitemlib"
-version = "0.5.3"
+version = "0.5.4"
 description = "A library for creating and editing Minecraft items using python"
 authors = [
     {name = "Amp"}
